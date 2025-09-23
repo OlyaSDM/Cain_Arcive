@@ -64,84 +64,78 @@ window.addEventListener("load", () => {
    };
 
    // Approaching the center
-   const focusNext = () => {
-      if (!active || focusActive || allItems.length === 0) return;
-      focusActive = true;
+const focusNext = () => {
+   if (!active || focusActive || allItems.length === 0) return;
+   focusActive = true;
 
-      let randomIndex;
-      do {
-         randomIndex = Math.floor(Math.random() * allItems.length);
-      }
-      while (randomIndex === lastIndex && allItems.length > 1);
-      lastIndex = randomIndex;
+   let randomIndex;
+   do {
+      randomIndex = Math.floor(Math.random() * allItems.length);
+   }
+   while (randomIndex === lastIndex && allItems.length > 1);
+   lastIndex = randomIndex;
 
-      const item = allItems[randomIndex];
-      const wt = wanderTweens.get(item);
-      if (wt) wt.kill();
+   const item = allItems[randomIndex];
+   const wt = wanderTweens.get(item);
+   if (wt) wt.kill();
 
-      allItems.forEach(i => {
-         if (i !== item) gsap.to(i, {
-            scale: 0.5,
-            zIndex: 1,
-            duration: 0.5
-         });
+   allItems.forEach(i => {
+      if (i !== item) gsap.to(i, {
+         scale: 0.5,
+         zIndex: 1,
+         duration: 0.5
       });
+   });
 
-      const rect = item.getBoundingClientRect();
+   const rect = item.getBoundingClientRect();
 
-      // Center X based on width
-      const viewportCenterX = window.innerWidth > 1200 ?
-         window.innerWidth / 1.6 // a little to the right on larger screens
-         :
-         window.innerWidth / 2; // exactly in the center at <=1200px
+   let viewportCenterX = window.innerWidth / 2;
+   let viewportCenterY = window.innerHeight / 2;
 
-      const viewportCenterY = window.innerHeight / 2;
+   if (window.innerWidth > 1200) {
+      viewportCenterX = window.innerWidth / 1.6;
+   }
 
-      // For small screens, move the photo below the text
-      const textHeight = heroText ? heroText.offsetHeight : 0;
-      const safeTop = textHeight + 20;
-      const safeBottom = window.innerHeight - 50;
-      let targetY = viewportCenterY;
-      if (window.innerWidth < 768) {
-         targetY = Math.max(safeTop, viewportCenterY);
-         targetY = Math.min(targetY, safeBottom);
-      }
+   if (window.innerWidth < 768) {
+      viewportCenterX = window.innerWidth / 2;
+      viewportCenterY = window.innerHeight / 2;
+   }
 
-      const deltaX = viewportCenterX - (rect.left + rect.width / 2);
-      const deltaY = targetY - (rect.top + rect.height / 2);
+   const deltaX = viewportCenterX - (rect.left + rect.width / 2);
+   const deltaY = viewportCenterY - (rect.top + rect.height / 2);
 
-      // Scale to fit different screen sizes
-      let scaleValue;
-      if (window.innerWidth >= 1200) scaleValue = 4.2;
-      else if (window.innerWidth >= 768) scaleValue = 5.2;
-      else scaleValue = 6.5;
+   let scaleValue;
+   if (window.innerWidth >= 1200) scaleValue = 4.2;
+   else if (window.innerWidth >= 768) scaleValue = 5.2;
+   else scaleValue = 6.5;
 
-      focusTween = gsap.to(item, {
-         x: `+=${deltaX}`,
-         y: `+=${deltaY}`,
-         scale: scaleValue,
-         zIndex: 1000,
-         duration: 3,
-         ease: "power3.out",
-         onComplete: () => {
-            gsap.delayedCall(1, () => {
-               focusTween = gsap.to(item, {
-                  x: Math.random() * window.innerWidth,
-                  y: Math.random() * window.innerHeight,
-                  scale: 0.5,
-                  zIndex: 1,
-                  duration: 2,
-                  ease: "power2.inOut",
-                  onComplete: () => {
-                     startWander(item);
-                     focusActive = false;
-                     if (active) focusNext();
-                  },
-               });
+   focusTween = gsap.to(item, {
+      x: `+=${deltaX}`,
+      y: `+=${deltaY}`,
+      scale: scaleValue,
+      zIndex: 1000,
+      duration: 3,
+      ease: "power3.out",
+      onComplete: () => {
+         gsap.delayedCall(1, () => {
+            focusTween = gsap.to(item, {
+               x: Math.random() * window.innerWidth,
+               y: Math.random() * window.innerHeight,
+               scale: 0.5,
+               zIndex: 1,
+               duration: 2,
+               ease: "power2.inOut",
+               onComplete: () => {
+                  startWander(item);
+                  focusActive = false;
+                  if (active) focusNext();
+               },
             });
-         },
-      });
-   };
+         });
+      },
+   });
+};
+
 
    // Scene start function (used in both onEnter and onEnterBack)
    function startScene() {

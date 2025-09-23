@@ -1492,8 +1492,8 @@ margin-top: 200px;
 	width: 850px;
 	text-align: center;
 	text-transform: uppercase;
-	z-index: 10;
-	color: var(--dark-blue);
+	z-index: 2;
+	color: var(--background);
 }
 
 .container {
